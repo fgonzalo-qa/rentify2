@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rentify — Alquilá lo que necesitás</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0A0A0F;--bg2:#12121A;--bg3:#1A1A26;--bg4:#22222F;
+  --accent:#FF5C35;--text:#F0EEE8;--text2:#9B99A8;--text3:#5A5870;
+  --green:#2ECC71;--blue:#3498DB;--yellow:#F1C40F;--red:#E74C3C;--purple:#9B59B6;
+  --border:#2A2A3A;--radius:12px;--card:#161620;--cardHover:#1E1E2C;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.6;}
+html, body { scroll-padding-bottom: 120px; }
+h1,h2,h3,h4{font-family:'Syne',sans-serif}
+/* NAV */
+#nav{position:sticky;top:0;z-index:100;background:rgba(10,10,15,0.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 1rem}
+.nav-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.logo{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;cursor:pointer;flex-shrink:0}
+.logo span{color:var(--accent)}
+.nav-search{flex:1;max-width:380px;position:relative}
+.nav-search input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:7px 16px 7px 36px;color:var(--text);font-size:14px;outline:none;transition:border .2s}
+.nav-search input:focus{border-color:var(--accent)}
+.nav-search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px}
+.nav-right{display:flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0;min-width:0}
+.nav-right > *{flex:0 0 auto}
+.nav-btn{background:transparent;border:1px solid var(--border);color:var(--text2);border-radius:8px;padding:6px 14px;cursor:pointer;font-size:13px;font-family:'DM Sans',sans-serif;transition:all .2s;white-space:nowrap;position:relative;z-index:10}
+.nav-btn:hover{background:var(--bg3);color:var(--text)}
+.nav-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:500;z-index:12}
+.nav-btn.primary:hover{background:#e04a26}
+@media(max-width:640px){
+  .nav-right{flex-wrap:wrap;justify-content:flex-end;gap:8px}
+  .nav-btn{flex:0 0 auto;min-width:auto;width:auto}
+  #navGuest,#navUser{display:flex;flex-direction:column;align-items:flex-end;gap:8px;width:100%}
+  #navGuest .nav-btn,#navUser .nav-btn{width:100%}
+  .nav-search{max-width:calc(100% - 220px)}
+}
+
+.cart-btn{position:relative;background:var(--bg3);border:1px solid var(--border);border-radius:8px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:border .2s;font-size:16px}
+.cart-btn:hover{border-color:var(--accent)}
+.cart-badge{position:absolute;top:-6px;right:-6px;background:var(--accent);color:#fff;border-radius:50%;width:18px;height:18px;font-size:10px;font-weight:700;display:none;align-items:center;justify-content:center}
+.user-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#FF8A6A);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;cursor:pointer;font-family:'Syne',sans-serif;flex-shrink:0}
+.role-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;white-space:nowrap}
+.role-admin{background:rgba(155,89,182,.2);color:#C39BD3;border:1px solid rgba(155,89,182,.3)}
+.role-owner{background:rgba(46,204,113,.15);color:#2ECC71;border:1px solid rgba(46,204,113,.3)}
+.role-renter{background:rgba(255,92,53,.15);color:#FF5C35;border:1px solid rgba(255,92,53,.3)}
+/* PAGES */
+.page{display:none;max-height:calc(100vh - 58px - 120px);padding-bottom:0;overflow-y:auto;z-index:-1}
+.page.active{display:block}
+/* HERO */
+.hero{padding:3rem 1rem 2rem;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:600px;height:300px;background:radial-gradient(ellipse,rgba(255,92,53,.1) 0%,transparent 70%);pointer-events:none}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:800;line-height:1.1;margin-bottom:1rem}
+.hero h1 span{color:var(--accent)}
+.hero p{color:var(--text2);max-width:480px;margin:0 auto 2rem}
+.hero-search{display:flex;max-width:500px;margin:0 auto;background:var(--bg3);border:1px solid var(--border);border-radius:14px;overflow:hidden;padding:4px}
+.hero-search input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-size:15px;padding:10px 14px;font-family:'DM Sans',sans-serif}
+.hero-search input::placeholder{color:var(--text3)}
+.hero-search button{background:var(--accent);border:none;color:#fff;padding:10px 20px;border-radius:10px;cursor:pointer;font-weight:600;font-family:'Syne',sans-serif;font-size:14px;transition:background .2s}
+.hero-search button:hover{background:#e04a26}
+.cats{max-width:1200px;margin:2rem auto 0;padding:0 1rem;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.cat-pill{background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:7px 16px;cursor:pointer;font-size:13px;color:var(--text2);transition:all .2s;white-space:nowrap}
+.cat-pill:hover,.cat-pill.active{background:var(--accent);border-color:var(--accent);color:#fff}
+/* CATALOG */
+.catalog-section{max-width:1200px;margin:0 auto;padding:1.5rem 1rem 3rem}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.section-title{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700}
+.section-count{font-size:13px;color:var(--text2)}
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.product-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:all .25s}
+.product-card:hover{border-color:var(--accent);transform:translateY(-3px);background:var(--cardHover)}
+.product-card-img{height:160px;display:flex;align-items:center;justify-content:center;font-size:52px;background:var(--bg3);position:relative}
+.product-badge{position:absolute;top:8px;left:8px;color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;font-family:'Syne',sans-serif}
+.badge-hot{background:var(--accent)} .badge-new{background:var(--green)}
+.product-info{padding:12px}
+.product-name{font-family:'Syne',sans-serif;font-weight:600;font-size:14px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.product-cat{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.product-stars{font-size:12px;color:var(--yellow);margin-bottom:8px}
+.product-stars em{color:var(--text3);font-style:normal;margin-left:4px}
+.product-price{display:flex;align-items:baseline;gap:4px;margin-bottom:10px}
+.product-price strong{font-family:'Syne',sans-serif;font-size:17px}
+.product-price span{font-size:12px;color:var(--text2)}
+.add-cart-btn{width:100%;background:var(--bg4);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px;cursor:pointer;font-size:13px;font-family:'DM Sans',sans-serif;transition:all .2s;font-weight:500;scroll-margin-bottom:140px}
+.add-cart-btn:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+/* AUTH */
+.auth-wrap{min-height:calc(100vh - 58px);display:flex;align-items:center;justify-content:center;padding:2rem 1rem}
+.auth-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:2rem;width:100%;max-width:400px}
+.auth-title{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;margin-bottom:.25rem}
+.auth-sub{color:var(--text2);font-size:14px;margin-bottom:1.75rem}
+.form-group{margin-bottom:1.2rem}
+.form-label{display:block;font-size:13px;font-weight:500;margin-bottom:5px;color:var(--text2)}
+.form-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-size:15px;font-family:'DM Sans',sans-serif;outline:none;transition:border .2s}
+.form-input:focus{border-color:var(--accent)}
+.form-input::placeholder{color:var(--text3)}
+.form-hint{font-size:12px;color:var(--text3);margin-top:4px}
+.form-error{background:rgba(231,76,60,.1);border:1px solid rgba(231,76,60,.3);color:#ff6b6b;border-radius:8px;padding:10px 14px;font-size:14px;margin-bottom:1rem;display:none}
+.submit-btn{width:100%;background:var(--accent);border:none;color:#fff;padding:12px;border-radius:10px;font-size:15px;font-weight:600;font-family:'Syne',sans-serif;cursor:pointer;transition:background .2s;margin-top:.5rem;position:relative;z-index:1}
+.submit-btn:hover{background:#e04a26}
+.submit-btn:disabled{background:var(--text3);cursor:not-allowed}
+.auth-switch{text-align:center;margin-top:1.25rem;font-size:14px;color:var(--text2)}
+.auth-switch a{color:var(--accent);cursor:pointer;font-weight:500}
+.form-divider{display:flex;align-items:center;gap:12px;margin:1.25rem 0}
+.form-divider hr{flex:1;border:none;border-top:1px solid var(--border)}
+.form-divider span{font-size:12px;color:var(--text3)}
+/* DETAIL */
+.detail-wrap{max-width:1100px;margin:0 auto;padding:2rem 1rem 3rem}
+.back-btn{background:none;border:none;color:var(--text2);cursor:pointer;font-size:14px;display:flex;align-items:center;gap:6px;margin-bottom:1.5rem;font-family:'DM Sans',sans-serif;padding:0}
+.back-btn:hover{color:var(--text)}
+.detail-grid{display:grid;grid-template-columns:1fr;gap:2rem}
+@media(min-width:700px){.detail-grid{grid-template-columns:1fr 1fr}}
+.detail-img{background:var(--bg3);border:1px solid var(--border);border-radius:16px;height:280px;display:flex;align-items:center;justify-content:center;font-size:90px}
+.detail-cat{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--accent);font-weight:600}
+.detail-name{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;line-height:1.2;margin:.25rem 0}
+.detail-stars{color:var(--yellow);font-size:14px;margin-bottom:.5rem}
+.detail-desc{color:var(--text2);line-height:1.7;font-size:14px}
+.detail-price-box{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:1.25rem;margin-top:1rem}
+.detail-price{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800}
+.detail-price span{font-size:14px;font-weight:400;color:var(--text2)}
+.duration-opts{display:flex;gap:8px;flex-wrap:wrap;margin:1rem 0}
+.dur-opt{background:var(--bg4);border:1px solid var(--border);border-radius:8px;padding:7px 16px;cursor:pointer;font-size:13px;font-weight:500;transition:all .2s}
+.dur-opt:hover,.dur-opt.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.detail-total{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:.75rem;margin-top:.5rem}
+.detail-total-label{font-size:13px;color:var(--text2)}
+.detail-total-val{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;color:var(--accent)}
+.add-cart-big{background:var(--accent);border:none;color:#fff;width:100%;padding:13px;border-radius:10px;font-size:16px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;transition:background .2s;margin-top:.75rem}
+.add-cart-big:hover{background:#e04a26}
+/* CART */
+.cart-wrap,.checkout-wrap,.profile-wrap,.listings-wrap,.admin-wrap{max-width:960px;margin:0 auto;padding:2rem 1rem 3rem}
+.page-title{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:1.5rem}
+.cart-empty{text-align:center;padding:4rem 1rem;color:var(--text2)}
+.cart-empty-icon{font-size:64px;margin-bottom:1rem}
+.cart-items{display:flex;flex-direction:column;gap:12px;margin-bottom:1.5rem}
+.cart-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;display:flex;gap:1rem;align-items:center}
+.cart-item-img{width:64px;height:64px;background:var(--bg3);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.cart-item-info{flex:1;min-width:0}
+.cart-item-name{font-family:'Syne',sans-serif;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cart-item-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.cart-item-price{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;white-space:nowrap}
+.cart-item-remove{background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px;flex-shrink:0;transition:color .2s}
+.cart-item-remove:hover{color:var(--red)}
+.cart-summary{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem}
+.cart-row{display:flex;justify-content:space-between;margin-bottom:.75rem;font-size:14px;color:var(--text2)}
+.cart-total-row{display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:.75rem}
+.cart-total-row span:first-child{font-family:'Syne',sans-serif;font-weight:700}
+.cart-total-row span:last-child{font-family:'Syne',sans-serif;font-weight:800;font-size:1.15rem;color:var(--accent)}
+.checkout-btn{width:100%;background:var(--accent);border:none;color:#fff;padding:13px;border-radius:10px;font-size:15px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;margin-top:1rem;transition:background .2s}
+.checkout-btn:hover{background:#e04a26}
+/* CHECKOUT */
+.checkout-grid{display:grid;grid-template-columns:1fr;gap:2rem}
+@media(min-width:700px){.checkout-grid{grid-template-columns:1.4fr 1fr}}
+.checkout-form-section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.5rem}
+.checkout-section-title{font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:8px}
+.checkout-section-num{background:var(--accent);color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.order-summary{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;height:fit-content;position:sticky;top:70px}
+.order-summary-title{font-family:'Syne',sans-serif;font-weight:700;margin-bottom:1rem}
+.order-item{display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;gap:1rem}
+.order-item-name{font-size:14px;color:var(--text2);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.order-item-price{font-size:14px;font-weight:500;white-space:nowrap}
+.order-divider{border:none;border-top:1px solid var(--border);margin:.75rem 0}
+.order-total{display:flex;justify-content:space-between;font-family:'Syne',sans-serif;font-weight:700}
+.order-total-val{font-size:1.15rem;color:var(--accent)}
+.pay-btn{width:100%;background:var(--accent);border:none;color:#fff;padding:13px;border-radius:10px;font-size:15px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;margin-top:1.25rem;transition:background .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.pay-btn:hover{background:#e04a26}
+.pay-btn:disabled{background:var(--text3);cursor:not-allowed}
+.secure-note{text-align:center;font-size:12px;color:var(--text3);margin-top:.75rem}
+/* SUCCESS */
+.success-wrap{max-width:500px;margin:0 auto;padding:4rem 1rem;text-align:center}
+.success-icon{font-size:72px;margin-bottom:1.5rem}
+.success-title{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;margin-bottom:.75rem}
+.success-sub{color:var(--text2);margin-bottom:2rem;line-height:1.6}
+.order-id-badge{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 20px;font-family:monospace;font-size:14px;display:inline-block;margin-bottom:2rem;color:var(--accent)}
+.success-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+/* PROFILE */
+.profile-hero{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.75rem;display:flex;align-items:center;gap:1.5rem;margin-bottom:2rem}
+.profile-avatar-big{width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#FF8A6A);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:24px;font-weight:800;flex-shrink:0}
+.profile-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:1.5rem;gap:4px}
+.profile-tab{background:none;border:none;color:var(--text2);padding:10px 16px;cursor:pointer;font-size:14px;font-family:'DM Sans',sans-serif;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s}
+.profile-tab.active{color:var(--text);border-bottom-color:var(--accent);font-weight:500}
+.profile-tab-content{display:none}
+.profile-tab-content.active{display:block}
+.history-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:.875rem 1rem;display:flex;gap:1rem;align-items:center;margin-bottom:10px}
+.history-item-img{width:48px;height:48px;background:var(--bg3);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.history-item-info{flex:1;min-width:0}
+.history-item-name{font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.history-item-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.status-badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.s-pending{background:rgba(241,196,15,.15);color:var(--yellow)}
+.s-paid,.s-active{background:rgba(46,204,113,.15);color:var(--green)}
+.s-completed{background:rgba(52,152,219,.15);color:var(--blue)}
+.s-cancelled,.s-rejected{background:rgba(231,76,60,.15);color:var(--red)}
+.s-approved{background:rgba(46,204,113,.15);color:var(--green)}
+/* SPLIT PREVIEW */
+.split-box{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px;font-size:13px;margin-bottom:1.25rem;display:none}
+.split-row{display:flex;justify-content:space-between;margin-bottom:5px}
+.split-total-row{display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:8px;margin-top:4px}
+/* ADMIN */
+.admin-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:2rem}
+.admin-stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;text-align:center}
+.admin-stat-num{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800}
+.admin-stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
+.pending-product{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;display:flex;gap:1rem;align-items:flex-start;margin-bottom:10px}
+.moderate-btns{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.btn-approve{background:rgba(46,204,113,.15);border:1px solid rgba(46,204,113,.4);color:var(--green);border-radius:8px;padding:6px 14px;cursor:pointer;font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif;transition:all .2s}
+.btn-approve:hover{background:rgba(46,204,113,.3)}
+.btn-reject{background:rgba(231,76,60,.15);border:1px solid rgba(231,76,60,.4);color:var(--red);border-radius:8px;padding:6px 14px;cursor:pointer;font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif;transition:all .2s}
+.btn-reject:hover{background:rgba(231,76,60,.3)}
+.admin-user-row{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:.875rem 1rem;display:flex;align-items:center;gap:1rem;margin-bottom:8px}
+.admin-user-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#FF8A6A);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;flex-shrink:0}
+.role-select{background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:5px 10px;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;outline:none}
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--bg4);border:1px solid var(--border);border-radius:10px;padding:12px 18px;font-size:14px;font-weight:500;z-index:9999;transform:translateY(80px);opacity:0;transition:all .3s;max-width:300px;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-left:3px solid var(--green)}
+.toast.error{border-left:3px solid var(--red)}
+/* FOOTER */
+footer{position:fixed;left:0;right:0;bottom:0;z-index:9999;background:var(--bg2);border-top:1px solid var(--border);padding:1.75rem 1rem;text-align:center;color:var(--text3);font-size:13px;pointer-events:auto}
+footer strong{color:var(--text2);font-family:'Syne',sans-serif}
+footer a{color:var(--text3);cursor:pointer;margin:0 8px;transition:color .2s;pointer-events:auto;position:relative;z-index:10000}
+footer a:hover{color:var(--accent)}
+.loading-msg{display:flex;align-items:center;justify-content:center;padding:3rem;color:var(--text3);font-size:14px}
+@media(max-width:640px){.form-row{grid-template-columns:1fr}.products-grid{grid-template-columns:repeat(2,1fr)}.profile-hero{flex-direction:column;text-align:center}.admin-stat-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* ADD PRODUCT FORM */
+.add-product-wrap{max-width:800px;margin:0 auto;padding:2rem 1rem 4rem}
+.form-section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.5rem}
+.form-section-title{font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:8px;color:var(--text)}
+.form-section-num{background:var(--accent);color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.feature-input-row{display:flex;gap:8px;margin-bottom:8px}
+.feature-input-row input{flex:1}
+.feature-input-row button{background:var(--bg4);border:1px solid var(--border);color:var(--red);border-radius:6px;width:34px;height:38px;cursor:pointer;font-size:16px;flex-shrink:0;transition:background .2s}
+.feature-input-row button:hover{background:rgba(231,76,60,.15)}
+.add-feature-btn{background:transparent;border:1px dashed var(--border);color:var(--text2);border-radius:8px;padding:8px 16px;cursor:pointer;font-size:13px;font-family:'DM Sans',sans-serif;width:100%;transition:all .2s;margin-top:4px}
+.add-feature-btn:hover{border-color:var(--accent);color:var(--accent)}
+.photo-upload-area{border:2px dashed var(--border);border-radius:12px;padding:2rem;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg3);position:relative}
+.photo-upload-area:hover{border-color:var(--accent);background:var(--bg4)}
+.photo-upload-area input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.photo-upload-icon{font-size:36px;margin-bottom:.5rem}
+.photo-upload-text{font-size:14px;color:var(--text2)}
+.photo-upload-hint{font-size:12px;color:var(--text3);margin-top:.25rem}
+.photo-previews{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-top:1rem}
+.photo-preview-item{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--bg4)}
+.photo-preview-item img{width:100%;height:100%;object-fit:cover}
+.photo-preview-remove{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.6);border:none;color:#fff;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;line-height:1}
+.delivery-options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.delivery-opt{border:1px solid var(--border);border-radius:10px;padding:1rem;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg3)}
+.delivery-opt:hover{border-color:var(--text3)}
+.delivery-opt.active{border-color:var(--accent);background:rgba(255,92,53,.08)}
+.delivery-opt-icon{font-size:28px;margin-bottom:.4rem}
+.delivery-opt-label{font-size:13px;font-weight:500}
+.delivery-opt-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.condition-opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.condition-opt{border:1px solid var(--border);border-radius:8px;padding:.75rem .5rem;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg3);font-size:13px}
+.condition-opt:hover{border-color:var(--text3)}
+.condition-opt.active{border-color:var(--accent);background:rgba(255,92,53,.08);font-weight:500}
+.form-progress{display:flex;gap:6px;margin-bottom:2rem}
+.progress-step{flex:1;height:4px;border-radius:2px;background:var(--border);transition:background .3s}
+.progress-step.done{background:var(--accent)}
+.sticky-bar{position:sticky;bottom:0;background:rgba(10,10,15,.95);backdrop-filter:blur(10px);border-top:1px solid var(--border);padding:1rem;display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 -1rem;padding:1rem 1rem}
+@media(max-width:640px){.form-row-3{grid-template-columns:1fr 1fr}.delivery-options{grid-template-columns:1fr}.condition-opts{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<nav id="nav" data-testid="navbar">
+  <div class="nav-inner">
+    <div class="logo" onclick="showPage('home')" data-testid="logo">Rent<span>ify</span></div>
+    <div class="nav-search">
+      <span class="nav-search-icon">🔍</span>
+      <input type="text" placeholder="Buscar productos..." id="navSearch" data-testid="nav-search-input" oninput="filterProducts(this.value)">
+    </div>
+    <div class="nav-right">
+      <div class="cart-btn" onclick="showPage('cart')" data-testid="cart-icon">🛒<div class="cart-badge" id="cartBadge" data-testid="cart-badge">0</div></div>
+      <div id="navGuest" style="display:flex;gap:8px">
+        <button class="nav-btn" onclick="showPage('login')" data-testid="login-btn">Iniciar sesión</button>
+        <button class="nav-btn primary" onclick="showPage('register')" data-testid="register-btn">Registrarse</button>
+      </div>
+      <div id="navUser" style="display:none;align-items:center;gap:8px">
+        <span class="role-badge" id="userRoleBadge" data-testid="user-role-badge">renter</span>
+        <div class="user-avatar" id="userAvatar" onclick="showPage('profile')" data-testid="user-avatar">?</div>
+        <button class="nav-btn" onclick="logout()" data-testid="logout-btn">Salir</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <h1>Alquilá lo que<br><span>necesitás hoy</span></h1>
+    <p>Productos verificados de propietarios reales. La plataforma garantiza cada alquiler.</p>
+    <div class="hero-search" data-testid="hero-search">
+      <input type="text" placeholder="¿Qué querés alquilar?" id="heroSearch" data-testid="hero-search-input" oninput="filterProducts(this.value)">
+      <button onclick="filterProducts(document.getElementById('heroSearch').value)" data-testid="hero-search-btn">Buscar</button>
+    </div>
+    <div class="cats" id="categories">
+      <div class="cat-pill active" onclick="filterCat('',this)" data-testid="cat-all">Todo</div>
+      <div class="cat-pill" onclick="filterCat('tech',this)" data-testid="cat-tech">📱 Tecnología</div>
+      <div class="cat-pill" onclick="filterCat('tools',this)" data-testid="cat-tools">🔧 Herramientas</div>
+      <div class="cat-pill" onclick="filterCat('outdoor',this)" data-testid="cat-outdoor">⛺ Outdoor</div>
+      <div class="cat-pill" onclick="filterCat('events',this)" data-testid="cat-events">🎉 Eventos</div>
+      <div class="cat-pill" onclick="filterCat('sports',this)" data-testid="cat-sports">🏋️ Deportes</div>
+      <div class="cat-pill" onclick="filterCat('home',this)" data-testid="cat-home">🏠 Hogar</div>
+    </div>
+  </div>
+  <div class="catalog-section">
+    <div class="section-header">
+      <div class="section-title">Productos disponibles</div>
+      <div class="section-count" id="productsCount" data-testid="products-count">Cargando...</div>
+    </div>
+    <div class="products-grid" id="productsGrid" data-testid="products-grid"><div class="loading-msg">Cargando productos...</div></div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div class="page" id="page-login">
+  <div class="auth-wrap">
+    <div class="auth-card" data-testid="login-form">
+      <h2 class="auth-title">Bienvenido de vuelta</h2>
+      <p class="auth-sub">Ingresá a tu cuenta para continuar</p>
+      <div class="form-error" id="loginError" data-testid="login-error"></div>
+      <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" id="loginEmail" placeholder="tu@email.com" data-testid="login-email"></div>
+      <div class="form-group"><label class="form-label">Contraseña</label><input type="password" class="form-input" id="loginPass" placeholder="Tu contraseña" data-testid="login-password"></div>
+      <button class="submit-btn" onclick="doLogin()" data-testid="login-submit">Iniciar sesión</button>
+      <div class="auth-switch">¿No tenés cuenta? <a onclick="showPage('register')" data-testid="go-register">Registrate</a></div>
+      <div style="margin-top:14px;background:var(--bg3);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--text3)">
+        <strong style="color:var(--text2);display:block;margin-bottom:4px">Cuentas demo:</strong>
+        Admin: admin@rentify.com / 123456<br>
+        Propietario: owner@rentify.com / 123456<br>
+        Inquilino: test@test.com / 123456
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div class="page" id="page-register">
+  <div class="auth-wrap">
+    <div class="auth-card" data-testid="register-form">
+      <h2 class="auth-title">Creá tu cuenta</h2>
+      <p class="auth-sub">Elegí tu tipo de cuenta y empezá ya.</p>
+      <div class="form-error" id="registerError" data-testid="register-error"></div>
+      <div class="form-group">
+        <label class="form-label">Tipo de cuenta</label>
+        <div style="display:flex;gap:10px">
+          <label style="flex:1;cursor:pointer">
+            <input type="radio" name="regRole" value="renter" checked style="display:none" id="roleRenter">
+            <div class="dur-opt active" id="roleRenterLabel" onclick="selectRegRole('renter')" data-testid="role-renter-option" style="text-align:center;padding:10px">🏠 Inquilino<br><small style="font-size:11px;color:inherit;opacity:.8">Alquilar productos</small></div>
+          </label>
+          <label style="flex:1;cursor:pointer">
+            <input type="radio" name="regRole" value="owner" style="display:none" id="roleOwner">
+            <div class="dur-opt" id="roleOwnerLabel" onclick="selectRegRole('owner')" data-testid="role-owner-option" style="text-align:center;padding:10px">📦 Propietario<br><small style="font-size:11px;color:inherit;opacity:.8">Publicar productos</small></div>
+          </label>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Nombre completo</label><input type="text" class="form-input" id="regName" placeholder="Ana García" data-testid="register-name"></div>
+      <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" id="regEmail" placeholder="tu@email.com" data-testid="register-email"></div>
+      <div class="form-group"><label class="form-label">Contraseña</label><input type="password" class="form-input" id="regPass" placeholder="Mínimo 6 caracteres" data-testid="register-password"><div class="form-hint">Mínimo 6 caracteres</div></div>
+      <div class="form-group"><label class="form-label">Confirmar contraseña</label><input type="password" class="form-input" id="regPass2" placeholder="Repetí tu contraseña" data-testid="register-password-confirm"></div>
+      <button class="submit-btn" onclick="doRegister()" data-testid="register-submit">Crear cuenta</button>
+      <div class="auth-switch">¿Ya tenés cuenta? <a onclick="showPage('login')" data-testid="go-login">Iniciá sesión</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL -->
+<div class="page" id="page-detail">
+  <div class="detail-wrap">
+    <button class="back-btn" onclick="showPage('home')" data-testid="back-to-catalog">← Volver al catálogo</button>
+    <div class="detail-grid">
+      <div class="detail-img" id="detailImg" data-testid="product-image">⏳</div>
+      <div id="detailInfo"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CART -->
+<div class="page" id="page-cart">
+  <div class="cart-wrap">
+    <div class="page-title" data-testid="cart-title">Tu carrito</div>
+    <div id="cartContent" data-testid="cart-content"></div>
+  </div>
+</div>
+
+<!-- CHECKOUT -->
+<div class="page" id="page-checkout">
+  <div class="checkout-wrap">
+    <div class="page-title" data-testid="checkout-title">Finalizar alquiler</div>
+    <div class="checkout-grid">
+      <div>
+        <div class="checkout-form-section">
+          <div class="checkout-section-title"><div class="checkout-section-num">1</div>Información personal</div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Nombre</label><input type="text" class="form-input" id="checkName" placeholder="Nombre" data-testid="checkout-name"></div>
+            <div class="form-group"><label class="form-label">Apellido</label><input type="text" class="form-input" id="checkSurname" placeholder="Apellido" data-testid="checkout-surname"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" id="checkEmail" placeholder="email@ejemplo.com" data-testid="checkout-email"></div>
+          <div class="form-group"><label class="form-label">Teléfono</label><input type="tel" class="form-input" id="checkPhone" placeholder="+54 11 1234-5678" data-testid="checkout-phone"></div>
+        </div>
+        <div class="checkout-form-section">
+          <div class="checkout-section-title"><div class="checkout-section-num">2</div>Dirección de entrega</div>
+          <div class="form-group"><label class="form-label">Calle y número</label><input type="text" class="form-input" id="checkStreet" placeholder="Av. Corrientes 1234" data-testid="checkout-address"></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Ciudad</label><input type="text" class="form-input" id="checkCity" placeholder="Buenos Aires" data-testid="checkout-city"></div>
+            <div class="form-group"><label class="form-label">Código postal</label><input type="text" class="form-input" id="checkZip" placeholder="C1043" data-testid="checkout-zip"></div>
+          </div>
+        </div>
+        <div class="checkout-form-section">
+          <div class="checkout-section-title"><div class="checkout-section-num">3</div>Pago con Stripe</div>
+          <div class="form-group"><label class="form-label">Número de tarjeta</label><input type="text" class="form-input" id="cardNumber" placeholder="4242 4242 4242 4242" data-testid="card-number" maxlength="19" oninput="formatCard(this)"></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Vencimiento</label><input type="text" class="form-input" id="cardExp" placeholder="MM/AA" data-testid="card-expiry" maxlength="5" oninput="formatExp(this)"></div>
+            <div class="form-group"><label class="form-label">CVC</label><input type="text" class="form-input" id="cardCvc" placeholder="123" data-testid="card-cvc" maxlength="3"></div>
+          </div>
+          <div style="font-size:12px;color:var(--text3);margin-top:4px">Tarjeta de prueba: 4242 4242 4242 4242</div>
+        </div>
+      </div>
+      <div>
+        <div class="order-summary" data-testid="order-summary">
+          <div class="order-summary-title">Resumen del pedido</div>
+          <div id="orderItems" data-testid="order-items"></div>
+          <hr class="order-divider">
+          <div class="cart-row"><span>Subtotal</span><span id="orderSubtotal" data-testid="order-subtotal">$0</span></div>
+          <div class="cart-row"><span>Depósito (reintegrable)</span><span id="orderDeposit" data-testid="order-deposit">$0</span></div>
+          <div class="cart-row"><span>Envío</span><span style="color:var(--green)" data-testid="order-shipping">Gratis</span></div>
+          <div class="order-total"><span>Total</span><span class="order-total-val" id="orderTotal" data-testid="order-total">$0</span></div>
+          <button class="pay-btn" onclick="processPayment()" id="payBtn" data-testid="pay-button">🔒 Pagar ahora</button>
+          <div class="secure-note">🔒 Pago seguro con Stripe · 10% va a Rentify</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="page" id="page-success">
+  <div class="success-wrap" data-testid="success-page">
+    <div class="success-icon">✅</div>
+    <h2 class="success-title">¡Alquiler confirmado!</h2>
+    <p class="success-sub">Tu pedido fue procesado. Recibirás un email con los detalles y la confirmación del propietario.</p>
+    <div class="order-id-badge" id="orderId" data-testid="order-id">ORD-XXXXXX</div>
+    <div class="success-actions">
+      <button class="nav-btn primary" onclick="showPage('profile')" data-testid="go-to-orders">Ver mis alquileres</button>
+      <button class="nav-btn" onclick="showPage('home')" data-testid="continue-shopping">Seguir alquilando</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div class="page" id="page-profile">
+  <div class="profile-wrap">
+    <div class="profile-hero" data-testid="profile-header">
+      <div class="profile-avatar-big" id="profileAvatar">?</div>
+      <div>
+        <h2 id="profileName" style="font-size:1.3rem">Cargando...</h2>
+        <p id="profileEmail" style="color:var(--text2);font-size:14px"></p>
+        <span class="role-badge" id="profileRoleBadge" style="margin-top:6px;display:inline-block">renter</span>
+        <p id="profileEarnings" style="font-size:13px;color:var(--green);margin-top:4px;display:none"></p>
+      </div>
+    </div>
+    <div class="profile-tabs" data-testid="profile-tabs">
+      <button class="profile-tab active" onclick="switchTab('orders',this)" data-testid="tab-orders">Mis alquileres</button>
+      <button class="profile-tab" id="tabListings" onclick="switchTab('listings',this)" data-testid="tab-listings" style="display:none">Mis publicaciones</button>
+      <button class="profile-tab" onclick="switchTab('settings',this)" data-testid="tab-settings">Configuración</button>
+    </div>
+    <div id="tab-orders" class="profile-tab-content active" data-testid="orders-tab"><div id="rentalHistory" data-testid="rental-history"><div class="loading-msg">Cargando...</div></div></div>
+    <div id="tab-listings" class="profile-tab-content" data-testid="listings-tab"><div id="myListingsProfile"></div></div>
+    <div id="tab-settings" class="profile-tab-content" data-testid="settings-tab">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem">
+        <h4 style="font-family:'Syne',sans-serif;margin-bottom:1.25rem;font-size:.95rem">Datos personales</h4>
+        <div class="form-group"><label class="form-label">Nombre</label><input type="text" class="form-input" id="settingsName" data-testid="settings-name"></div>
+        <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" id="settingsEmail" data-testid="settings-email"></div>
+        <button class="submit-btn" style="width:auto;padding:10px 24px" onclick="saveSettings()" data-testid="save-settings">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PUBLISH (owner) -->
+<div class="page" id="page-publish">
+  <div class="listings-wrap">
+    <div class="page-title" data-testid="publish-title">Publicar un producto</div>
+    <p style="color:var(--text2);font-size:14px;margin-bottom:2rem">Tu producto se publica inmediatamente y aparece en el catálogo. Rentify retiene el <strong style="color:var(--accent)">10%</strong> de cada alquiler — vos recibís el <strong style="color:var(--green)">90%</strong>.</p>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:2rem">
+      <div class="form-group"><label class="form-label">Nombre del producto</label><input type="text" class="form-input" id="listName" placeholder="Ej: Taladro Bosch Professional" data-testid="listing-name"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Categoría</label>
+          <select class="form-input" id="listCat" data-testid="listing-category">
+            <option value="tech">Tecnología</option><option value="tools">Herramientas</option>
+            <option value="outdoor">Outdoor</option><option value="events">Eventos</option>
+            <option value="sports">Deportes</option><option value="home">Hogar</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Ícono (emoji)</label><input type="text" class="form-input" id="listIcon" placeholder="🔧" maxlength="2" data-testid="listing-icon"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Precio por día ($)</label><input type="number" class="form-input" id="listPrice" placeholder="1000" min="1" data-testid="listing-price" oninput="updateSplitPreview()"></div>
+        <div class="form-group"><label class="form-label">Stock disponible</label><input type="number" class="form-input" id="listStock" placeholder="1" min="1" data-testid="listing-stock"></div>
+      </div>
+      <div class="split-box" id="splitPreview" data-testid="split-preview">
+        <div class="split-row"><span style="color:var(--text2)">Precio al inquilino:</span><span id="splitTotal">$0</span></div>
+        <div class="split-row"><span style="color:var(--text2)">Comisión Rentify (10%):</span><span id="splitPlatform" style="color:var(--accent)">$0</span></div>
+        <div class="split-total-row"><span style="font-weight:600">Vos recibís (90%):</span><span id="splitOwner" style="font-weight:700;color:var(--green)">$0</span></div>
+      </div>
+      <div class="form-group"><label class="form-label">Descripción</label><textarea class="form-input" id="listDesc" rows="3" placeholder="Describí el producto, su estado y condiciones de alquiler..." data-testid="listing-description" style="resize:vertical"></textarea></div>
+      <button class="submit-btn" onclick="submitListing()" data-testid="submit-listing">Enviar para revisión</button>
+    </div>
+    <h3 style="font-family:'Syne',sans-serif;font-size:1rem;margin-bottom:1rem">Mis publicaciones</h3>
+    <div id="myListingsPage" data-testid="my-listings"><div class="loading-msg">Cargando...</div></div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="page" id="page-admin">
+  <div class="admin-wrap">
+    <div class="page-title" data-testid="admin-title">Panel de administración</div>
+    <div class="admin-stat-grid" id="adminDashboard" data-testid="admin-dashboard"></div>
+    <h3 style="font-family:'Syne',sans-serif;font-size:1rem;margin-bottom:1rem">Productos pendientes de aprobación</h3>
+    <div id="pendingProducts" data-testid="pending-products"></div>
+    <h3 style="font-family:'Syne',sans-serif;font-size:1rem;margin:2rem 0 1rem">Todos los usuarios</h3>
+    <div id="adminUsers" data-testid="admin-users"></div>
+  </div>
+</div>
+
+<footer>
+  <strong>Rentify v2</strong> — Plataforma de alquiler peer-to-peer<br>
+  <span style="margin-top:8px;display:block">
+    <a onclick="showPage('home')">Inicio</a>
+    <a onclick="showPage('publish')" id="footerPublish" style="display:none">Agregar producto</a>
+    <a onclick="showPage('admin')" id="footerAdmin" style="display:none">Panel Admin</a>
+    <a style="color:var(--text3)">API: localhost:3001/api</a>
+  </span>
+</footer>
+
+<script>
+const API = 'http://localhost:3001/api';
+let token = localStorage.getItem('rentify_token');
+let currentUser = null;
+let localCart = [];
+let currentProduct = null;
+let selectedDuration = 1;
+let currentCat = '';
+let selectedRegRole = 'renter';
+
+// ======================== API HELPER ========================
+async function api(path, opts = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  try {
+    const res = await fetch(API + path, { ...opts, headers });
+    const data = await res.json();
+    return { ok: res.ok, status: res.status, data };
+  } catch (e) {
+    return { ok: false, status: 0, data: { success: false, error: 'Sin conexión con el servidor' } };
+  }
+}
+
+// ======================== NAVIGATION ========================
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+  document.getElementById('page-' + p)?.classList.add('active');
+  window.scrollTo(0, 0);
+  if (p === 'cart')    renderCart();
+  if (p === 'checkout') renderCheckout();
+  if (p === 'profile') renderProfile();
+  if (p === 'publish') { checkOwnerAccess() && loadMyListingsPage(); }
+  if (p === 'add-product') { if (checkOwnerAccess()) apInit(); }
+  if (p === 'admin')   { checkAdminAccess() && loadAdminPanel(); }
+}
+
+function checkOwnerAccess() {
+  if (!currentUser) { showToast('Necesitás iniciar sesión', 'error'); showPage('login'); return false; }
+  if (currentUser.role === 'renter') { showToast('Solo los propietarios pueden publicar', 'error'); showPage('home'); return false; }
+  return true;
+}
+function checkAdminAccess() {
+  if (!currentUser || currentUser.role !== 'admin') { showToast('Acceso solo para administradores', 'error'); showPage('home'); return false; }
+  return true;
+}
+
+// ======================== PRODUCTS ========================
+async function loadProducts(category, search) {
+  document.getElementById('productsGrid').innerHTML = '<div class="loading-msg">Cargando productos...</div>';
+  let url = '/products?limit=24';
+  if (category) url += '&category=' + category;
+  if (search) url += '&search=' + encodeURIComponent(search);
+  const { ok, data } = await api(url);
+  if (!ok) { document.getElementById('productsGrid').innerHTML = '<div class="loading-msg">Error al cargar productos</div>'; return; }
+  renderProducts(data.data.products, data.data.total);
+}
+
+function renderProducts(list, total) {
+  document.getElementById('productsCount').textContent = (total || list.length) + ' productos';
+  const grid = document.getElementById('productsGrid');
+  if (!list.length) { grid.innerHTML = '<div class="loading-msg">No se encontraron productos</div>'; return; }
+  grid.innerHTML = list.map(p => `
+    <div class="product-card" onclick="showDetail(${p.id})" data-testid="product-card-${p.id}" data-product-id="${p.id}">
+      <div class="product-card-img">
+        ${p.badge ? `<div class="product-badge badge-${p.badge}">${p.badge==='new'?'NUEVO':'🔥 POPULAR'}</div>` : ''}
+        ${p.icon}
+      </div>
+      <div class="product-info">
+        <div class="product-cat">${p.category} · ${p.ownerName}</div>
+        <div class="product-name" data-testid="product-name-${p.id}">${p.name}</div>
+        <div class="product-stars">${'⭐'.repeat(p.stars)} <em>${p.reviews} reseñas</em></div>
+        <div class="product-price"><strong>$${p.pricePerDay.toLocaleString()}</strong><span>/ día</span></div>
+        <button class="add-cart-btn" onclick="event.stopPropagation();quickAdd(${p.id})" data-testid="quick-add-${p.id}">+ Agregar al carrito</button>
+      </div>
+    </div>`).join('');
+}
+
+function filterCat(cat, el) {
+  currentCat = cat;
+  document.querySelectorAll('.cat-pill').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  loadProducts(cat, document.getElementById('heroSearch').value);
+}
+
+let searchTimer;
+function filterProducts(q) {
+  document.getElementById('navSearch').value = q;
+  document.getElementById('heroSearch').value = q;
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => loadProducts(currentCat, q), 350);
+}
+
+async function showDetail(id) {
+  showPage('detail');
+  document.getElementById('detailImg').textContent = '⏳';
+  document.getElementById('detailInfo').innerHTML = '<div class="loading-msg">Cargando...</div>';
+  const { ok, data } = await api('/products/' + id);
+  if (!ok) { showToast('Error al cargar producto', 'error'); return; }
+  const p = data.data;
+  currentProduct = p;
+  selectedDuration = 1;
+  document.getElementById('detailImg').textContent = p.icon;
+  document.getElementById('detailInfo').innerHTML = `
+    <div class="detail-cat">${p.category} · Publicado por <strong>${p.ownerName}</strong></div>
+    <div class="detail-name" data-testid="product-name">${p.name}</div>
+    <div class="detail-stars" data-testid="product-stars">${'⭐'.repeat(p.stars)} <em>${p.reviews} reseñas</em></div>
+    <p class="detail-desc" data-testid="product-description">${p.description}</p>
+    <div class="detail-price-box">
+      <div class="detail-price" data-testid="product-price">$${p.pricePerDay.toLocaleString()}<span> / día</span></div>
+      <div style="font-size:13px;color:var(--text2);margin:.5rem 0">Duración del alquiler:</div>
+      <div class="duration-opts" data-testid="duration-options">
+        <div class="dur-opt active" onclick="selectDuration(1,this)" data-testid="duration-1">1 día</div>
+        <div class="dur-opt" onclick="selectDuration(3,this)" data-testid="duration-3">3 días</div>
+        <div class="dur-opt" onclick="selectDuration(7,this)" data-testid="duration-7">1 semana</div>
+        <div class="dur-opt" onclick="selectDuration(14,this)" data-testid="duration-14">2 semanas</div>
+        <div class="dur-opt" onclick="selectDuration(30,this)" data-testid="duration-30">1 mes</div>
+      </div>
+      <div class="detail-total">
+        <div class="detail-total-label">Total estimado:</div>
+        <div class="detail-total-val" id="detailTotal" data-testid="product-total">$${p.pricePerDay.toLocaleString()}</div>
+      </div>
+      <button class="add-cart-big" onclick="addToCartFromDetail()" data-testid="add-to-cart-detail">Agregar al carrito</button>
+    </div>`;
+}
+
+function selectDuration(d, el) {
+  selectedDuration = d;
+  document.querySelectorAll('.dur-opt').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  if (currentProduct) document.getElementById('detailTotal').textContent = '$' + (currentProduct.pricePerDay * d).toLocaleString();
+}
+
+function addToCartFromDetail() {
+  if (!currentProduct) return;
+  addToLocalCart(currentProduct, selectedDuration);
+  showToast(currentProduct.name + ' agregado al carrito ✓', 'success');
+}
+
+async function quickAdd(id) {
+  const { data } = await api('/products/' + id);
+  if (data.data) { addToLocalCart(data.data, 1); showToast(data.data.name + ' agregado al carrito', 'success'); }
+}
+
+// ======================== LOCAL CART ========================
+function addToLocalCart(product, duration) {
+  const idx = localCart.findIndex(x => x.product.id === product.id);
+  const item = { product, duration, productId: product.id, subtotal: product.pricePerDay * duration };
+  if (idx >= 0) localCart[idx] = item; else localCart.push(item);
+  updateCartBadge();
+}
+
+function updateCartBadge() {
+  const badge = document.getElementById('cartBadge');
+  badge.style.display = localCart.length ? 'flex' : 'none';
+  badge.textContent = localCart.length;
+}
+
+function renderCart() {
+  const cont = document.getElementById('cartContent');
+  if (!localCart.length) {
+    cont.innerHTML = `<div class="cart-empty" data-testid="cart-empty"><div class="cart-empty-icon">🛒</div><p>Tu carrito está vacío.</p><button class="nav-btn primary" style="margin-top:1.5rem" onclick="showPage('home')" data-testid="empty-cart-browse">Ver productos</button></div>`;
+    return;
+  }
+  const subtotal = localCart.reduce((a, x) => a + x.subtotal, 0);
+  const deposit  = Math.round(subtotal * 0.2);
+  cont.innerHTML = `
+    <div class="cart-items" data-testid="cart-items">${localCart.map((item, i) => `
+      <div class="cart-item" data-testid="cart-item-${item.product.id}">
+        <div class="cart-item-img">${item.product.icon}</div>
+        <div class="cart-item-info">
+          <div class="cart-item-name" data-testid="cart-item-name-${item.product.id}">${item.product.name}</div>
+          <div class="cart-item-sub" data-testid="cart-item-duration-${item.product.id}">${item.duration} día${item.duration>1?'s':''} · Por: ${item.product.ownerName}</div>
+        </div>
+        <div class="cart-item-price" data-testid="cart-item-price-${item.product.id}">$${item.subtotal.toLocaleString()}</div>
+        <button class="cart-item-remove" onclick="removeFromCart(${i})" data-testid="remove-cart-item-${item.product.id}">×</button>
+      </div>`).join('')}
+    </div>
+    <div class="cart-summary" data-testid="cart-summary">
+      <div class="cart-row"><span>Subtotal</span><span data-testid="cart-subtotal">$${subtotal.toLocaleString()}</span></div>
+      <div class="cart-row"><span>Depósito reintegrable</span><span data-testid="cart-deposit">$${deposit.toLocaleString()}</span></div>
+      <div class="cart-row"><span>Envío</span><span style="color:var(--green)" data-testid="cart-shipping">Gratis</span></div>
+      <div class="cart-total-row"><span>Total</span><span data-testid="cart-total">$${(subtotal+deposit).toLocaleString()}</span></div>
+      <button class="checkout-btn" onclick="${currentUser ? "showPage('checkout')" : "requireLogin()"}" data-testid="proceed-checkout">Continuar al pago →</button>
+    </div>`;
+}
+
+function removeFromCart(i) {
+  localCart.splice(i, 1);
+  updateCartBadge();
+  renderCart();
+  showToast('Producto eliminado', '');
+}
+
+function requireLogin() {
+  showToast('Necesitás iniciar sesión para continuar', 'error');
+  setTimeout(() => showPage('login'), 1200);
+}
+
+function renderCheckout() {
+  if (currentUser) {
+    document.getElementById('checkName').value = currentUser.name?.split(' ')[0] || '';
+    document.getElementById('checkEmail').value = currentUser.email || '';
+  }
+  const subtotal = localCart.reduce((a, x) => a + x.subtotal, 0);
+  const deposit  = Math.round(subtotal * 0.2);
+  document.getElementById('orderItems').innerHTML = localCart.map(x => `
+    <div class="order-item" data-testid="order-item-${x.product.id}">
+      <span class="order-item-name">${x.product.icon} ${x.product.name} (${x.duration}d)</span>
+      <span class="order-item-price">$${x.subtotal.toLocaleString()}</span>
+    </div>`).join('');
+  document.getElementById('orderSubtotal').textContent = '$' + subtotal.toLocaleString();
+  document.getElementById('orderDeposit').textContent  = '$' + deposit.toLocaleString();
+  document.getElementById('orderTotal').textContent    = '$' + (subtotal + deposit).toLocaleString();
+}
+
+function formatCard(el) {
+  let v = el.value.replace(/\D/g,'').slice(0,16);
+  el.value = v.replace(/(.{4})/g,'$1 ').trim();
+}
+function formatExp(el) {
+  let v = el.value.replace(/\D/g,'');
+  if (v.length >= 2) v = v.slice(0,2) + '/' + v.slice(2,4);
+  el.value = v;
+}
+
+async function processPayment() {
+  if (!currentUser) { requireLogin(); return; }
+  const card = document.getElementById('cardNumber').value.replace(/\s/g,'');
+  const exp  = document.getElementById('cardExp').value;
+  const cvc  = document.getElementById('cardCvc').value;
+  const name = document.getElementById('checkName').value;
+  const street = document.getElementById('checkStreet').value;
+  if (!card || card.length < 16) { showToast('Ingresá un número de tarjeta válido', 'error'); return; }
+  if (!exp  || exp.length  < 5)  { showToast('Ingresá la fecha de vencimiento', 'error'); return; }
+  if (!cvc  || cvc.length  < 3)  { showToast('Ingresá el CVC', 'error'); return; }
+  if (!name || !street)           { showToast('Completá los datos de envío', 'error'); return; }
+
+  const btn = document.getElementById('payBtn');
+  btn.disabled = true; btn.textContent = 'Procesando...';
+
+  const subtotal = localCart.reduce((a, x) => a + x.subtotal, 0);
+  const deposit  = Math.round(subtotal * 0.2);
+
+  const piRes = await api('/payments/intent', { method:'POST', body: JSON.stringify({ amount: (subtotal + deposit) * 100 }) });
+  if (!piRes.ok) { showToast('Error al iniciar el pago', 'error'); btn.disabled=false; btn.innerHTML='🔒 Pagar ahora'; return; }
+  const { paymentIntentId } = piRes.data.data;
+
+  const orderRes = await api('/orders', { method:'POST', body: JSON.stringify({
+    cartItems: localCart,
+    shippingAddress: {
+      name:    document.getElementById('checkName').value,
+      surname: document.getElementById('checkSurname').value,
+      email:   document.getElementById('checkEmail').value,
+      phone:   document.getElementById('checkPhone').value,
+      street:  document.getElementById('checkStreet').value,
+      city:    document.getElementById('checkCity').value,
+      zipCode: document.getElementById('checkZip').value,
+    },
+  })});
+  if (!orderRes.ok) { showToast('Error al crear la orden', 'error'); btn.disabled=false; btn.innerHTML='🔒 Pagar ahora'; return; }
+
+  const order = orderRes.data.data;
+  await api('/payments/confirm', { method:'POST', body: JSON.stringify({ orderId: order.id, paymentIntentId }) });
+
+  localCart = []; updateCartBadge();
+  document.getElementById('orderId').textContent = order.id;
+  btn.disabled = false; btn.innerHTML = '🔒 Pagar ahora';
+  showPage('success');
+}
+
+// ======================== AUTH ========================
+function selectRegRole(role) {
+  selectedRegRole = role;
+  document.getElementById('roleRenterLabel').classList.toggle('active', role==='renter');
+  document.getElementById('roleOwnerLabel').classList.toggle('active', role==='owner');
+}
+
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass  = document.getElementById('loginPass').value;
+  const err   = document.getElementById('loginError');
+  err.style.display = 'none';
+  const btn = document.querySelector('[data-testid="login-submit"]');
+  btn.disabled = true; btn.textContent = 'Ingresando...';
+  const { ok, data } = await api('/auth/login', { method:'POST', body: JSON.stringify({ email, password: pass }) });
+  btn.disabled = false; btn.textContent = 'Iniciar sesión';
+  if (!ok) { err.textContent = data.error || 'Error al iniciar sesión'; err.style.display = 'block'; return; }
+  token = data.data.token;
+  currentUser = data.data.user;
+  localStorage.setItem('rentify_token', token);
+  updateUserUI();
+  showPage('home');
+  showToast('¡Bienvenido, ' + currentUser.name + '!', 'success');
+}
+
+async function doRegister() {
+  const name  = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const pass  = document.getElementById('regPass').value;
+  const pass2 = document.getElementById('regPass2').value;
+  const err   = document.getElementById('registerError');
+  err.style.display = 'none';
+  if (pass !== pass2) { err.textContent = 'Las contraseñas no coinciden'; err.style.display='block'; return; }
+  const btn = document.querySelector('[data-testid="register-submit"]');
+  btn.disabled = true; btn.textContent = 'Creando cuenta...';
+  const { ok, data } = await api('/auth/register', { method:'POST', body: JSON.stringify({ name, email, password: pass, role: selectedRegRole }) });
+  btn.disabled = false; btn.textContent = 'Crear cuenta';
+  if (!ok) { err.textContent = data.error || 'Error al registrarse'; err.style.display='block'; return; }
+  token = data.data.token;
+  currentUser = data.data.user;
+  localStorage.setItem('rentify_token', token);
+  updateUserUI();
+  showPage('home');
+  showToast('¡Cuenta creada! Bienvenido/a, ' + currentUser.name, 'success');
+}
+
+function updateUserUI() {
+  const guest = document.getElementById('navGuest');
+  const user  = document.getElementById('navUser');
+  const av    = document.getElementById('userAvatar');
+  const badge = document.getElementById('userRoleBadge');
+  const fPublish = document.getElementById('footerPublish');
+  const fAdmin   = document.getElementById('footerAdmin');
+  if (currentUser) {
+    guest.style.display = 'none'; user.style.display = 'flex';
+    av.textContent = currentUser.name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+    if (badge) { badge.textContent = currentUser.role; badge.className = 'role-badge role-' + currentUser.role; }
+    if (fPublish) fPublish.style.display = (currentUser.role !== 'renter') ? 'inline' : 'none';
+    const fab = document.getElementById('fabAddProduct');
+    if (fab) fab.style.display = (currentUser && currentUser.role !== 'renter') ? 'flex' : 'none';
+    if (fAdmin)   fAdmin.style.display   = (currentUser.role === 'admin')   ? 'inline' : 'none';
+  } else {
+    guest.style.display = 'flex'; user.style.display = 'none';
+    if (fPublish) fPublish.style.display = 'none';
+    if (fAdmin)   fAdmin.style.display   = 'none';
+  }
+}
+
+function logout() {
+  token = null; currentUser = null;
+  localStorage.removeItem('rentify_token');
+  localCart = []; updateCartBadge();
+  const fab2 = document.getElementById('fabAddProduct'); if (fab2) fab2.style.display='none';
+  updateUserUI(); showPage('home'); showToast('Sesión cerrada', '');
+}
+
+// ======================== PROFILE ========================
+async function renderProfile() {
+  if (!currentUser) { showPage('login'); return; }
+  document.getElementById('profileName').textContent = currentUser.name;
+  document.getElementById('profileEmail').textContent = currentUser.email;
+  document.getElementById('profileAvatar').textContent = currentUser.name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+  const pb = document.getElementById('profileRoleBadge');
+  pb.textContent = currentUser.role; pb.className = 'role-badge role-' + currentUser.role;
+  document.getElementById('settingsName').value  = currentUser.name;
+  document.getElementById('settingsEmail').value = currentUser.email;
+  // Show listings tab for owner/admin
+  const tabL = document.getElementById('tabListings');
+  if (currentUser.role !== 'renter') tabL.style.display = 'inline-block';
+  // Show earnings for owner
+  const earn = document.getElementById('profileEarnings');
+  if (currentUser.role === 'owner' && currentUser.earnings > 0) {
+    earn.style.display = 'block';
+    earn.textContent = '💰 Ganancias totales: $' + currentUser.earnings.toLocaleString();
+  }
+  // Load orders
+  const { ok, data } = await api('/orders');
+  const hist = document.getElementById('rentalHistory');
+  if (!ok || !data.data.orders.length) {
+    hist.innerHTML = '<p style="color:var(--text3);text-align:center;padding:2rem">No tenés alquileres aún.</p>'; return;
+  }
+  const sl = { pending:'s-pending', paid:'s-paid', active:'s-active', completed:'s-completed', cancelled:'s-cancelled' };
+  const tl = { pending:'Pendiente', paid:'Pagado', active:'Activo', completed:'Completado', cancelled:'Cancelado' };
+  hist.innerHTML = data.data.orders.map(o => `
+    <div class="history-item" data-testid="order-${o.id}">
+      <div class="history-item-img">${o.items[0]?.product?.icon||'📦'}</div>
+      <div class="history-item-info">
+        <div class="history-item-name">${o.items.map(x=>x.product?.name||'Producto').join(', ')}</div>
+        <div class="history-item-sub">${new Date(o.createdAt).toLocaleDateString('es-AR')} · ${o.id} · Total: $${o.total.toLocaleString()}</div>
+      </div>
+      <span class="status-badge ${sl[o.status]||''}" data-testid="order-status-${o.id}">${tl[o.status]||o.status}</span>
+    </div>`).join('');
+}
+
+function switchTab(name, el) {
+  document.querySelectorAll('.profile-tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.profile-tab-content').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+  if (name === 'listings') loadMyListingsProfile();
+}
+
+async function loadMyListingsProfile() {
+  const { ok, data } = await api('/listings/mine');
+  const cont = document.getElementById('myListingsProfile');
+  if (!ok || !data.data.listings.length) { cont.innerHTML = '<p style="color:var(--text3);text-align:center;padding:1rem">No tenés publicaciones aún.</p>'; return; }
+  cont.innerHTML = renderListingItems(data.data.listings);
+}
+
+async function saveSettings() {
+  const name  = document.getElementById('settingsName').value;
+  const email = document.getElementById('settingsEmail').value;
+  const { ok, data } = await api('/auth/me', { method:'PUT', body: JSON.stringify({ name, email }) });
+  if (!ok) { showToast(data.error||'Error al guardar', 'error'); return; }
+  currentUser = { ...currentUser, ...data.data };
+  updateUserUI(); renderProfile(); showToast('Cambios guardados', 'success');
+}
+
+// ======================== PUBLISH (owner) ========================
+function updateSplitPreview() {
+  const price = parseFloat(document.getElementById('listPrice').value);
+  const box   = document.getElementById('splitPreview');
+  if (!price || price <= 0) { box.style.display='none'; return; }
+  box.style.display='block';
+  const platform = Math.round(price * 0.10);
+  const owner    = price - platform;
+  document.getElementById('splitTotal').textContent    = '$' + price.toLocaleString('es-AR');
+  document.getElementById('splitPlatform').textContent = '$' + platform.toLocaleString('es-AR');
+  document.getElementById('splitOwner').textContent    = '$' + owner.toLocaleString('es-AR');
+}
+
+async function submitListing() {
+  if (!currentUser) { requireLogin(); return; }
+  if (currentUser.role === 'renter') { showToast('Solo los propietarios pueden publicar', 'error'); return; }
+  const body = {
+    name:        document.getElementById('listName').value.trim(),
+    category:    document.getElementById('listCat').value,
+    icon:        document.getElementById('listIcon').value.trim() || '📦',
+    pricePerDay: parseFloat(document.getElementById('listPrice').value),
+    description: document.getElementById('listDesc').value.trim(),
+    stock:       parseInt(document.getElementById('listStock').value)||1,
+  };
+  if (!body.name || !body.pricePerDay || !body.description) { showToast('Completá todos los campos', 'error'); return; }
+  const btn = document.querySelector('[data-testid="submit-listing"]');
+  btn.disabled=true; btn.textContent='Enviando...';
+  const { ok, data } = await api('/listings', { method:'POST', body: JSON.stringify(body) });
+  btn.disabled=false; btn.textContent='Enviar para revisión';
+  if (!ok) { showToast(data.error||'Error al publicar', 'error'); return; }
+  showToast('¡Producto enviado para revisión!', 'success');
+  document.getElementById('listName').value=''; document.getElementById('listPrice').value='';
+  document.getElementById('listDesc').value=''; document.getElementById('splitPreview').style.display='none';
+  loadMyListingsPage();
+}
+
+async function loadMyListingsPage() {
+  const { ok, data } = await api('/listings/mine');
+  const cont = document.getElementById('myListingsPage');
+  if (!ok || !data.data.listings.length) { cont.innerHTML='<p style="color:var(--text3);font-size:13px">No tenés publicaciones aún.</p>'; return; }
+  cont.innerHTML = renderListingItems(data.data.listings);
+}
+
+function renderListingItems(listings) {
+  const sc = { pending:'s-pending', approved:'s-approved', rejected:'s-rejected' };
+  const sl = { pending:'Pendiente', approved:'Aprobado', rejected:'Rechazado' };
+  return listings.map(p => `
+    <div class="history-item" data-testid="listing-${p.id}">
+      <div class="history-item-img">${p.icon}</div>
+      <div class="history-item-info">
+        <div class="history-item-name">${p.name}</div>
+        <div class="history-item-sub">$${p.pricePerDay.toLocaleString()}/día · Vos recibís: $${Math.round(p.pricePerDay*0.9).toLocaleString()}</div>
+      </div>
+      <span class="status-badge ${sc[p.status]||''}" data-testid="listing-status-${p.id}">${sl[p.status]||p.status}</span>
+    </div>`).join('');
+}
+
+// ======================== ADMIN ========================
+async function loadAdminPanel() {
+  const { data: dash } = await api('/admin/dashboard');
+  if (dash?.data) {
+    const d = dash.data;
+    document.getElementById('adminDashboard').innerHTML = [
+      { label:'Total usuarios',    val: d.users.total,            color:'var(--blue)' },
+      { label:'Propietarios',      val: d.users.owners,           color:'var(--green)' },
+      { label:'Inquilinos',        val: d.users.renters,          color:'var(--accent)' },
+      { label:'Prod. pendientes',  val: d.products.pending,       color:'var(--yellow)' },
+      { label:'Prod. aprobados',   val: d.products.approved,      color:'var(--green)' },
+      { label:'Comisión plataforma', val:'$'+(d.revenue.platformRevenue||0).toLocaleString(), color:'var(--purple)' },
+    ].map(s => `
+      <div class="admin-stat" data-testid="admin-stat">
+        <div class="admin-stat-num" style="color:${s.color}">${s.val}</div>
+        <div class="admin-stat-label">${s.label}</div>
+      </div>`).join('');
+  }
+
+  const { data: prods } = await api('/admin/products');
+  const pending  = (prods?.data?.products||[]).filter(p=>p.status==='pending');
+  const pendCont = document.getElementById('pendingProducts');
+  if (!pending.length) {
+    pendCont.innerHTML = '<p style="color:var(--text3);font-size:13px;padding:.5rem 0">No hay productos pendientes de revisión. ✓</p>';
+  } else {
+    pendCont.innerHTML = pending.map(p => `
+      <div class="pending-product" data-testid="pending-product-${p.id}">
+        <div style="font-size:36px;flex-shrink:0">${p.icon}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-family:'Syne',sans-serif;font-weight:600;font-size:14px">${p.name}</div>
+          <div style="font-size:12px;color:var(--text3);margin:2px 0">Por: <strong style="color:var(--text2)">${p.ownerName}</strong> · $${p.pricePerDay.toLocaleString()}/día · Categoría: ${p.category}</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:4px">${p.description.slice(0,120)}${p.description.length>120?'...':''}</div>
+        </div>
+        <div class="moderate-btns">
+          <button class="btn-approve" onclick="moderateProduct(${p.id},'approve')" data-testid="approve-${p.id}">✓ Aprobar</button>
+          <button class="btn-reject"  onclick="moderateProduct(${p.id},'reject')"  data-testid="reject-${p.id}">✗ Rechazar</button>
+        </div>
+      </div>`).join('');
+  }
+
+  const { data: users } = await api('/admin/users');
+  const roles = ['renter','owner','admin'];
+  document.getElementById('adminUsers').innerHTML = (users?.data?.users||[]).map(u => `
+    <div class="admin-user-row" data-testid="admin-user-${u.id}">
+      <div class="admin-user-avatar">${u.name.slice(0,2).toUpperCase()}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:500;font-size:14px">${u.name}</div>
+        <div style="font-size:12px;color:var(--text3)">${u.email} · ${u.totalOrders} alquileres${u.role==='owner'?' · $'+u.earnings.toLocaleString()+' ganancias':''}</div>
+      </div>
+      <select class="role-select" onchange="changeUserRole('${u.id}',this.value)" data-testid="role-select-${u.id}">
+        ${roles.map(r=>`<option value="${r}" ${r===u.role?'selected':''}>${r}</option>`).join('')}
+      </select>
+    </div>`).join('');
+}
+
+async function moderateProduct(id, action) {
+  const { ok, data } = await api(`/admin/products/${id}/moderate`, { method:'POST', body: JSON.stringify({ action }) });
+  if (!ok) { showToast(data.error||'Error', 'error'); return; }
+  showToast(action==='approve' ? '✓ Producto aprobado — ya aparece en el catálogo' : '✗ Producto rechazado', action==='approve'?'success':'');
+  loadAdminPanel();
+}
+
+async function changeUserRole(userId, role) {
+  const { ok, data } = await api(`/admin/users/${userId}/role`, { method:'PUT', body: JSON.stringify({ role }) });
+  if (!ok) { showToast(data.error||'Error al cambiar rol', 'error'); return; }
+  showToast('Rol actualizado a: ' + role, 'success');
+}
+
+// ======================== TOAST ========================
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast' + (type?' '+type:'');
+  t.classList.add('show');
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ======================== INIT ========================
+async function init() {
+  if (token) {
+    const { ok, data } = await api('/auth/me');
+    if (ok) { currentUser = data.data; updateUserUI(); }
+    else { token = null; localStorage.removeItem('rentify_token'); }
+  }
+  loadProducts('', '');
+}
+init();
+
+
+// ======================== ADD PRODUCT FORM ========================
+let apCondition = 'new';
+let apDelivery = 'shipping';
+let apPhotosBase64 = [];
+let apFeatureCount = 0;
+
+function apInit() {
+  apFeatureCount = 0;
+  document.getElementById('featuresContainer').innerHTML = '';
+  apAddFeature();
+  apAddFeature();
+  apAddFeature();
+  apCondition = 'new';
+  apDelivery = 'shipping';
+  apPhotosBase64 = [];
+  document.getElementById('photoPreviews').innerHTML = '';
+  document.getElementById('apSplitBox').style.display = 'none';
+  document.getElementById('apPickupAddressGroup').style.display = 'none';
+  // Reset condition
+  document.querySelectorAll('.condition-opt').forEach(x => x.classList.remove('active'));
+  document.querySelector('[data-testid="ap-condition-new"]').classList.add('active');
+  // Reset delivery
+  document.querySelectorAll('.delivery-opt').forEach(x => x.classList.remove('active'));
+  document.querySelector('[data-testid="ap-delivery-shipping"]').classList.add('active');
+  // Clear inputs
+  ['apName','apIcon','apDescription','apWeight','apSize','apPrice','apDeposit','apPhone','apPickupAddress'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('apStock').value = '1';
+  document.getElementById('apMinDays').value = '1';
+  document.getElementById('apCategory').value = '';
+  apUpdateProgress();
+}
+
+function apAddFeature() {
+  apFeatureCount++;
+  const div = document.createElement('div');
+  div.className = 'feature-input-row';
+  div.id = 'frow_' + apFeatureCount;
+  div.innerHTML = `<input type="text" class="form-input" placeholder="Ej: Cámara 4K integrada" data-feature="true" style="font-size:14px"><button type="button" onclick="document.getElementById('frow_${apFeatureCount}').remove()" title="Eliminar">×</button>`;
+  document.getElementById('featuresContainer').appendChild(div);
+}
+
+function apGetFeatures() {
+  return Array.from(document.querySelectorAll('[data-feature="true"]'))
+    .map(el => el.value.trim()).filter(v => v.length > 0);
+}
+
+function apSelectCondition(val, el) {
+  apCondition = val;
+  document.querySelectorAll('.condition-opt').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function apSelectDelivery(val, el) {
+  apDelivery = val;
+  document.querySelectorAll('.delivery-opt').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  const showPickup = val === 'pickup' || val === 'both';
+  document.getElementById('apPickupAddressGroup').style.display = showPickup ? 'block' : 'none';
+}
+
+function apUpdateSplit() {
+  const price = parseFloat(document.getElementById('apPrice').value);
+  const box = document.getElementById('apSplitBox');
+  if (!price || price <= 0) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  const plat  = Math.round(price * 0.10);
+  const owner = price - plat;
+  document.getElementById('apOwnerAmt').textContent = '$' + owner.toLocaleString();
+  document.getElementById('apPlatAmt').textContent  = '$' + plat.toLocaleString();
+}
+
+function apUpdateProgress() {
+  const name  = document.getElementById('apName').value.trim();
+  const cat   = document.getElementById('apCategory').value;
+  const desc  = document.getElementById('apDescription').value.trim();
+  const price = document.getElementById('apPrice').value;
+  const descEl = document.getElementById('apDescCount');
+  if (descEl) descEl.textContent = desc.length;
+
+  const step1 = name.length > 2;
+  const step2 = cat !== '';
+  const step3 = desc.length > 20;
+  const step4 = parseFloat(price) > 0;
+
+  document.getElementById('ps1').classList.toggle('done', step1);
+  document.getElementById('ps2').classList.toggle('done', step2);
+  document.getElementById('ps3').classList.toggle('done', step3);
+  document.getElementById('ps4').classList.toggle('done', step4);
+
+  const done = [step1,step2,step3,step4].filter(Boolean).length;
+  const statusEl = document.getElementById('apFormStatus');
+  if (done === 4) {
+    statusEl.textContent = '✓ Listo para enviar';
+    statusEl.style.color = 'var(--green)';
+  } else {
+    statusEl.textContent = done + '/4 secciones completas';
+    statusEl.style.color = 'var(--text2)';
+  }
+}
+
+function apHandlePhotos(input) {
+  const files = Array.from(input.files);
+  if (apPhotosBase64.length + files.length > 8) {
+    showToast('Máximo 8 fotos por producto', 'error'); return;
+  }
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const base64 = e.target.result;
+      apPhotosBase64.push(base64);
+      apRenderPhotoPreviews();
+    };
+    reader.readAsDataURL(file);
+  });
+  input.value = '';
+}
+
+function apRenderPhotoPreviews() {
+  const container = document.getElementById('photoPreviews');
+  container.innerHTML = apPhotosBase64.map((src, i) => `
+    <div class="photo-preview-item" data-testid="photo-preview-${i}">
+      <img src="${src}" alt="Foto ${i+1}">
+      <button class="photo-preview-remove" onclick="apRemovePhoto(${i})" title="Eliminar foto">×</button>
+      ${i===0 ? '<div style="position:absolute;bottom:4px;left:4px;background:var(--accent);color:#fff;font-size:9px;font-weight:700;padding:2px 5px;border-radius:4px">PORTADA</div>' : ''}
+    </div>`).join('');
+}
+
+function apRemovePhoto(i) {
+  apPhotosBase64.splice(i, 1);
+  apRenderPhotoPreviews();
+}
+
+async function apSubmit() {
+  const name     = document.getElementById('apName').value.trim();
+  const category = document.getElementById('apCategory').value;
+  const icon     = document.getElementById('apIcon').value.trim() || '📦';
+  const description = document.getElementById('apDescription').value.trim();
+  const price    = parseFloat(document.getElementById('apPrice').value);
+  const deposit  = parseFloat(document.getElementById('apDeposit').value) || 0;
+  const stock    = parseInt(document.getElementById('apStock').value) || 1;
+  const minDays  = parseInt(document.getElementById('apMinDays').value) || 1;
+  const weight   = parseFloat(document.getElementById('apWeight').value) || 1;
+  const size     = document.getElementById('apSize').value.trim();
+  const phone    = document.getElementById('apPhone').value.trim();
+  const pickup   = document.getElementById('apPickupAddress').value.trim();
+  const features = apGetFeatures();
+
+  // Validation
+  if (!name) { showToast('Ingresá el nombre del producto', 'error'); document.getElementById('apName').focus(); return; }
+  if (!category) { showToast('Seleccioná una categoría', 'error'); document.getElementById('apCategory').focus(); return; }
+  if (!description || description.length < 20) { showToast('La descripción debe tener al menos 20 caracteres', 'error'); document.getElementById('apDescription').focus(); return; }
+  if (!price || price <= 0) { showToast('Ingresá un precio por día válido', 'error'); document.getElementById('apPrice').focus(); return; }
+  if ((apDelivery === 'pickup' || apDelivery === 'both') && !pickup) {
+    showToast('Ingresá la dirección de retiro', 'error'); document.getElementById('apPickupAddress').focus(); return;
+  }
+
+  const btn = document.getElementById('apSubmitBtn');
+  btn.disabled = true; btn.textContent = 'Enviando...';
+
+  const body = {
+    name, category, icon, pricePerDay: price, description, features,
+    weightKg: weight, sizeCm: size, deliveryMode: apDelivery,
+    pickupAddress: pickup, depositAmount: deposit,
+    minRentalDays: minDays, condition: apCondition,
+    photos: apPhotosBase64.slice(0, 8),
+    stock, ownerPhone: phone,
+  };
+
+  const { ok, data } = await api('/listings', { method: 'POST', body: JSON.stringify(body) });
+  btn.disabled = false; btn.textContent = 'Enviar para revisión →';
+
+  if (!ok) { showToast(data.error || 'Error al publicar el producto', 'error'); return; }
+
+  showToast('¡Producto publicado! Ya aparece en el catálogo.', 'success');
+  showPage('home');
+}
+
+</script>
+
+<!-- ADD PRODUCT PAGE -->
+<div class="page" id="page-add-product">
+  <div class="add-product-wrap">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:.5rem">
+      <button class="back-btn" onclick="showPage('home')" style="margin:0">← Volver</button>
+    </div>
+    <h2 style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:.5rem" data-testid="add-product-title">Agregar producto</h2>
+    <p style="color:var(--text2);font-size:14px;margin-bottom:1.5rem">Completá el formulario. Tu producto será revisado por el administrador antes de aparecer en el catálogo. Recibís el <strong style="color:var(--green)">90%</strong> de cada alquiler.</p>
+
+    <div class="form-progress" id="formProgress">
+      <div class="progress-step done" id="ps1"></div>
+      <div class="progress-step" id="ps2"></div>
+      <div class="progress-step" id="ps3"></div>
+      <div class="progress-step" id="ps4"></div>
+    </div>
+
+    <!-- SECTION 1: Información básica -->
+    <div class="form-section">
+      <div class="form-section-title"><div class="form-section-num">1</div>Información básica</div>
+      <div class="form-group">
+        <label class="form-label">Nombre del producto *</label>
+        <input type="text" class="form-input" id="apName" placeholder="Ej: Taladro Bosch Professional GSB 750" data-testid="ap-name" oninput="apUpdateProgress()">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Categoría *</label>
+          <select class="form-input" id="apCategory" data-testid="ap-category" onchange="apUpdateProgress()">
+            <option value="">— Seleccioná —</option>
+            <option value="tech">📱 Tecnología</option>
+            <option value="tools">🔧 Herramientas</option>
+            <option value="outdoor">⛺ Outdoor</option>
+            <option value="events">🎉 Eventos</option>
+            <option value="sports">🏋️ Deportes</option>
+            <option value="home">🏠 Hogar</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ícono (emoji) *</label>
+          <input type="text" class="form-input" id="apIcon" placeholder="🔧" maxlength="2" data-testid="ap-icon" style="font-size:24px;text-align:center">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Descripción del producto *</label>
+        <textarea class="form-input" id="apDescription" rows="4" placeholder="Describí el producto en detalle: qué es, para qué sirve, qué incluye el alquiler, condiciones de uso..." data-testid="ap-description" style="resize:vertical" oninput="apUpdateProgress()"></textarea>
+        <div class="form-hint"><span id="apDescCount">0</span>/500 caracteres recomendados</div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: Características -->
+    <div class="form-section">
+      <div class="form-section-title"><div class="form-section-num">2</div>Características principales</div>
+      <div class="form-group">
+        <label class="form-label">Características destacadas</label>
+        <div id="featuresContainer"></div>
+        <button type="button" class="add-feature-btn" onclick="apAddFeature()" data-testid="ap-add-feature">+ Agregar característica</button>
+        <div class="form-hint">Ej: "Cámara 4K", "Incluye maletín", "Batería extra"</div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Estado del producto *</label>
+          <div class="condition-opts" id="conditionOpts">
+            <div class="condition-opt active" onclick="apSelectCondition('new',this)" data-testid="ap-condition-new">✨ Nuevo</div>
+            <div class="condition-opt" onclick="apSelectCondition('like_new',this)" data-testid="ap-condition-like-new">🌟 Como nuevo</div>
+            <div class="condition-opt" onclick="apSelectCondition('good',this)" data-testid="ap-condition-good">👍 Bueno</div>
+            <div class="condition-opt" onclick="apSelectCondition('fair',this)" data-testid="ap-condition-fair">✔️ Aceptable</div>
+          </div>
+        </div>
+      </div>
+      <div class="form-row" style="margin-top:1rem">
+        <div class="form-group">
+          <label class="form-label">Peso aproximado (kg)</label>
+          <input type="number" class="form-input" id="apWeight" placeholder="1.5" min="0.1" step="0.1" data-testid="ap-weight">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tamaño aprox. (cm)</label>
+          <input type="text" class="form-input" id="apSize" placeholder="30×20×10" data-testid="ap-size">
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: Fotos -->
+    <div class="form-section">
+      <div class="form-section-title"><div class="form-section-num">3</div>Fotos del producto</div>
+      <div class="photo-upload-area" id="photoUploadArea" data-testid="ap-photo-area">
+        <input type="file" id="apPhotoInput" accept="image/*" multiple onchange="apHandlePhotos(this)">
+        <div class="photo-upload-icon">📷</div>
+        <div class="photo-upload-text">Hacé clic o arrastrá las fotos acá</div>
+        <div class="photo-upload-hint">JPG, PNG o WEBP · Máximo 8 fotos · Primera foto = portada</div>
+      </div>
+      <div class="photo-previews" id="photoPreviews"></div>
+      <div class="form-hint" style="margin-top:.5rem">Las fotos reales aumentan hasta un 60% las conversiones. Recomendamos mínimo 3 fotos desde distintos ángulos.</div>
+    </div>
+
+    <!-- SECTION 4: Precio y entrega -->
+    <div class="form-section">
+      <div class="form-section-title"><div class="form-section-num">4</div>Precio y logística</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Precio por día ($) *</label>
+          <input type="number" class="form-input" id="apPrice" placeholder="1000" min="1" data-testid="ap-price" oninput="apUpdateSplit();apUpdateProgress()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Depósito de garantía ($)</label>
+          <input type="number" class="form-input" id="apDeposit" placeholder="5000" min="0" data-testid="ap-deposit">
+          <div class="form-hint">Se devuelve al finalizar el alquiler sin daños</div>
+        </div>
+      </div>
+      <div class="form-row" style="margin-top:.25rem">
+        <div class="form-group">
+          <label class="form-label">Unidades disponibles</label>
+          <input type="number" class="form-input" id="apStock" placeholder="1" min="1" value="1" data-testid="ap-stock">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Alquiler mínimo (días)</label>
+          <input type="number" class="form-input" id="apMinDays" placeholder="1" min="1" value="1" data-testid="ap-min-days">
+        </div>
+      </div>
+
+      <!-- Split preview -->
+      <div id="apSplitBox" style="display:none;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem;margin:1rem 0">
+        <div style="font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.75rem">Distribución por día de alquiler</div>
+        <div style="display:flex;gap:0;border-radius:8px;overflow:hidden;height:32px;margin-bottom:.75rem">
+          <div id="apSplitBarOwner" style="background:var(--green);transition:width .3s;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff">90%</div>
+          <div id="apSplitBarPlat"  style="background:var(--accent);width:10%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff">10%</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px">
+          <div><span style="color:var(--text2)">Vos recibís:</span> <strong style="color:var(--green)" id="apOwnerAmt">$0</strong></div>
+          <div><span style="color:var(--text2)">Comisión Rentify:</span> <strong style="color:var(--accent)" id="apPlatAmt">$0</strong></div>
+        </div>
+      </div>
+
+      <!-- Delivery -->
+      <div class="form-group" style="margin-top:1rem">
+        <label class="form-label">Modo de entrega *</label>
+        <div class="delivery-options" id="deliveryOpts">
+          <div class="delivery-opt active" onclick="apSelectDelivery('shipping',this)" data-testid="ap-delivery-shipping">
+            <div class="delivery-opt-icon">🚚</div>
+            <div class="delivery-opt-label">Envío</div>
+            <div class="delivery-opt-sub">A domicilio</div>
+          </div>
+          <div class="delivery-opt" onclick="apSelectDelivery('pickup',this)" data-testid="ap-delivery-pickup">
+            <div class="delivery-opt-icon">📍</div>
+            <div class="delivery-opt-label">Retiro</div>
+            <div class="delivery-opt-sub">En el lugar</div>
+          </div>
+          <div class="delivery-opt" onclick="apSelectDelivery('both',this)" data-testid="ap-delivery-both">
+            <div class="delivery-opt-icon">🔄</div>
+            <div class="delivery-opt-label">Ambos</div>
+            <div class="delivery-opt-sub">Envío o retiro</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group" id="apPickupAddressGroup">
+        <label class="form-label">Dirección de retiro *</label>
+        <input type="text" class="form-input" id="apPickupAddress" placeholder="Av. Corrientes 1234, Palermo, CABA" data-testid="ap-pickup-address">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Teléfono de contacto</label>
+        <input type="tel" class="form-input" id="apPhone" placeholder="+54 11 5555-0001" data-testid="ap-phone">
+        <div class="form-hint">Solo visible para inquilinos después de confirmar el alquiler</div>
+      </div>
+    </div>
+
+    <!-- STICKY SUBMIT BAR -->
+    <div class="sticky-bar">
+      <div style="font-size:13px;color:var(--text2)" id="apFormStatus">Completá los campos obligatorios (*)</div>
+      <button class="nav-btn primary" onclick="apSubmit()" id="apSubmitBtn" data-testid="ap-submit" style="padding:10px 28px;font-size:14px;font-weight:700">
+        Enviar para revisión →
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- FAB: Agregar producto (visible solo para owner/admin) -->
+<div id="fabAddProduct" onclick="showPage('add-product')" data-testid="fab-add-product"
+  style="display:none;position:fixed;bottom:120px;right:28px;z-index:200;background:var(--accent);color:#fff;border-radius:50px;padding:12px 22px;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 4px 20px rgba(255,92,53,.4);transition:all .2s;white-space:nowrap">
+  + Agregar producto
+</div>
+
+</body>
+</html>
